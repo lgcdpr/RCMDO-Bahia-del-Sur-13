@@ -179,9 +179,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     button:disabled { opacity: .3; cursor: default; }
     @media (hover: hover) { button:not(:disabled):hover { background: #1b1b1b; border-color: #676767; } }
     #counter { color: #bcbcbc; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 65px; text-align: center; }
-    #choose { border: 0; border-radius: 5px; color: #aaa; font-size: 12px; min-height: 40px; padding: 8px 12px; }
-    #status { color: #ccc; font-size: 12px; text-align: center; margin: 0; }
-    #status:empty { display: none; }
     @media (max-width: 600px) {
       .gallery { gap: 12px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
       nav { gap: 28px; }
@@ -201,9 +198,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <output id="counter" aria-live="polite" aria-atomic="true">1 / 13</output>
         <button type="button" id="next" class="arrow" aria-label="Next image" title="Next image (right arrow)">&#8250;</button>
       </nav>
-      <button type="button" id="choose">Choose images</button>
-      <input type="file" id="files" accept="image/*" multiple hidden>
-      <p id="status" role="status"></p>
     </footer>
   </main>
   <script>
@@ -275,7 +269,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     let images = galleryImages.length ? galleryImages.slice() : demoImages;
     let index = 0;
-    let localUrls = [];
     let nextPreload = null;
 
     const photo = document.getElementById('photo');
@@ -283,8 +276,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const counter = document.getElementById('counter');
     const previous = document.getElementById('previous');
     const next = document.getElementById('next');
-    const picker = document.getElementById('files');
-    const status = document.getElementById('status');
     const viewer = document.getElementById('viewer');
 
     photo.addEventListener('load', () => {
@@ -343,26 +334,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) advance(dx < 0 ? 1 : -1);
     }, { passive: true });
     viewer.addEventListener('touchcancel', () => { start = null; });
-
-    document.getElementById('choose').addEventListener('click', () => picker.click());
-    picker.addEventListener('change', () => {
-      const selected = Array.from(picker.files).filter(file =>
-        file.type.startsWith('image/') ||
-        /\.(jpe?g|png|webp|gif|avif|bmp|svg|heic|heif)$/i.test(file.name)
-      );
-      picker.value = '';
-      if (!selected.length) {
-        status.textContent = 'No images selected.';
-        return;
-      }
-      const oldUrls = localUrls;
-      localUrls = selected.map(file => URL.createObjectURL(file));
-      images = selected.map((file, i) => ({ src: localUrls[i], alt: file.name }));
-      index = 0;
-      status.textContent = '';
-      showImage();
-      oldUrls.forEach(url => URL.revokeObjectURL(url));
-    });
 
     showImage();
   </script>
